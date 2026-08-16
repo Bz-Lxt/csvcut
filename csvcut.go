@@ -9,7 +9,10 @@ var (
 	ErrInvalidHeader = errors.New("csvcut: invalid header")
 	ErrUnknownColumn = errors.New("csvcut: unknown column")
 	ErrWidth         = errors.New("csvcut: row width mismatch")
+	ErrTooLong       = errors.New("csvcut: column name too long")
 )
+
+const maxColumnLen = 64
 
 type Cutter struct {
 	mu       sync.Mutex
@@ -48,6 +51,9 @@ func (c *Cutter) Select(cols []string) error {
 	idxs := make([]int, 0, len(cols))
 	names := make([]string, 0, len(cols))
 	for _, col := range cols {
+		if len(col) > maxColumnLen {
+			return ErrTooLong
+		}
 		i, ok := c.index[col]
 		if !ok {
 			return ErrUnknownColumn
