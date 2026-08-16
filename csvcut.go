@@ -2,7 +2,6 @@ package csvcut
 
 import (
 	"errors"
-	"fmt"
 	"sync"
 )
 
@@ -53,7 +52,7 @@ func (c *Cutter) Select(cols []string) error {
 	names := make([]string, 0, len(cols))
 	for _, col := range cols {
 		if len(col) > maxColumnLen {
-			return fmt.Errorf("csvcut: oversized column: %s", ErrTooLong)
+			return ErrTooLong
 		}
 		i, ok := c.index[col]
 		if !ok {
