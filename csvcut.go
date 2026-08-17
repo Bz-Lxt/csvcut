@@ -54,9 +54,13 @@ func (c *Cutter) Select(cols []string) error {
 		idxs = append(idxs, i)
 		names = append(names, col)
 	}
+	c.mu.Lock()
 	c.selIdx = idxs
+	c.mu.Unlock()
 	runtime.Gosched()
+	c.mu.Lock()
 	c.selected = names
+	c.mu.Unlock()
 	return nil
 }
 
