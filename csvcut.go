@@ -2,7 +2,6 @@ package csvcut
 
 import (
 	"errors"
-	"runtime"
 	"sync"
 )
 
@@ -44,6 +43,8 @@ func New(headers []string) (*Cutter, error) {
 }
 
 func (c *Cutter) Select(cols []string) error {
+	c.mu.Lock()
+	defer c.mu.Unlock()
 	idxs := make([]int, 0, len(cols))
 	names := make([]string, 0, len(cols))
 	for _, col := range cols {
@@ -55,7 +56,6 @@ func (c *Cutter) Select(cols []string) error {
 		names = append(names, col)
 	}
 	c.selIdx = idxs
-	runtime.Gosched()
 	c.selected = names
 	return nil
 }
