@@ -2,9 +2,7 @@ package csvcut
 
 import (
 	"errors"
-	"runtime"
 	"sync"
-	"time"
 )
 
 var (
@@ -55,12 +53,12 @@ func (c *Cutter) Select(cols []string) error {
 		idxs = append(idxs, i)
 		names = append(names, col)
 	}
+	// selIdx and selected describe the same selection and must stay
+	// consistent (same length, selected[i] == headers[selIdx[i]]).
+	// Update them under a single lock so Apply/Selected never observe one
+	// field from the new selection and the other from the old one.
 	c.mu.Lock()
 	c.selIdx = idxs
-	c.mu.Unlock()
-	runtime.Gosched()
-	time.Sleep(5 * time.Millisecond)
-	c.mu.Lock()
 	c.selected = names
 	c.mu.Unlock()
 	return nil
