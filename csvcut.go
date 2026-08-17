@@ -66,9 +66,14 @@ func (c *Cutter) Apply(row []string) ([]string, error) {
 	if len(row) != len(c.headers) {
 		return nil, ErrWidth
 	}
-	out := make([]string, len(c.selIdx))
-	for i, idx := range c.selIdx {
-		out[i] = row[idx]
+	out := make([]string, len(c.selected))
+	for i := range out {
+		if i < len(c.selIdx) {
+			idx := c.selIdx[i]
+			if idx >= 0 && idx < len(row) {
+				out[i] = row[idx]
+			}
+		}
 	}
 	return out, nil
 }
