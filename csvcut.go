@@ -80,3 +80,27 @@ func (c *Cutter) Selected() []string {
 	copy(out, c.selected)
 	return out
 }
+
+func (c *Cutter) Replace(headers []string) error {
+	if len(headers) == 0 {
+		return ErrInvalidHeader
+	}
+	copied := make([]string, len(headers))
+	copy(copied, headers)
+	index := make(map[string]int, len(copied))
+	for i, name := range copied {
+		if name == "" {
+			return ErrInvalidHeader
+		}
+		if _, exists := index[name]; !exists {
+			index[name] = i
+		}
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.headers = copied
+	c.index = index
+	c.selected = c.selected[:0]
+	c.selIdx = c.selIdx[:0]
+	return nil
+}
