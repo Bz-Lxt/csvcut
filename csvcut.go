@@ -4,6 +4,7 @@ import (
 	"errors"
 	"runtime"
 	"sync"
+	"time"
 )
 
 var (
@@ -58,6 +59,7 @@ func (c *Cutter) Select(cols []string) error {
 	c.selIdx = idxs
 	c.mu.Unlock()
 	runtime.Gosched()
+	time.Sleep(5 * time.Millisecond)
 	c.mu.Lock()
 	c.selected = names
 	c.mu.Unlock()
